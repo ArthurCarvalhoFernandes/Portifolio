@@ -1,0 +1,189 @@
+
+---
+const title = 'Rendering Foundation — The Art of Building';
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title}</title>
+  </head>
+
+  <body>
+    <header>
+      <span>THE ART OF BUILDING</span>
+      <span>RENDERING FOUNDATION / 001</span>
+    </header>
+
+    <main>
+      <section class="introduction">
+        <span class="eyebrow">V0.3 — TECHNICAL STUDY</span>
+
+        <h1>Rendering<br />Foundation.</h1>
+
+        <p>
+          Primeiro estudo de renderização tridimensional,
+          iluminação e controle de perspectiva.
+        </p>
+
+        <span id="render-status" role="status">
+          Inicializando renderizador...
+        </span>
+      </section>
+
+      <div id="scene-container"></div>
+    </main>
+
+    <footer>
+      <span>THREE.JS / WEBGL / GEOMETRY</span>
+      <span>Arraste para rotacionar · Scroll para aproximar</span>
+    </footer>
+
+    <script>
+      import { createScene } from '../../experience/rendering/three/scene';
+
+      const container = document.querySelector<HTMLElement>(
+        '#scene-container'
+      );
+
+      const status = document.querySelector<HTMLElement>(
+        '#render-status'
+      );
+
+      if (container && status) {
+        try {
+          const runtime = createScene(container);
+
+          status.textContent = 'WebGL — renderizador ativo';
+          status.dataset.state = 'ready';
+
+          window.addEventListener('pagehide', (event) => {
+            if (!event.persisted) runtime.dispose();
+          });
+        } catch (error) {
+          status.textContent = 'Falha ao inicializar o WebGL';
+          status.dataset.state = 'error';
+
+          console.error(error);
+        }
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: #f1f2ee;
+    color: #202830;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header,
+  footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 24px 5%;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+  }
+
+  header {
+    border-bottom: 1px solid #d4d8d8;
+  }
+
+  footer {
+    border-top: 1px solid #d4d8d8;
+  }
+
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    align-items: center;
+    padding: 4% 5%;
+    gap: 24px;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #2349ba;
+  }
+
+  h1 {
+    font-size: clamp(40px, 5vw, 84px);
+    letter-spacing: -0.055em;
+    line-height: 0.95;
+    margin: 28px 0;
+  }
+
+  p {
+    max-width: 360px;
+    line-height: 1.7;
+    color: #53616b;
+  }
+
+  #scene-container {
+    width: 100%;
+    height: 65vh;
+    min-height: 320px;
+    overflow: hidden;
+    cursor: grab;
+  }
+
+  #scene-container:active {
+    cursor: grabbing;
+  }
+
+  #scene-container :global(canvas) {
+    display: block;
+    touch-action: none;
+  }
+
+  #render-status {
+    display: inline-block;
+    margin-top: 24px;
+    font-family: monospace;
+    font-size: 12px;
+  }
+
+  #render-status[data-state="ready"] {
+    color: #29463f;
+  }
+
+  #render-status[data-state="error"] {
+    color: #b42318;
+  }
+
+  @media (max-width: 768px) {
+    main {
+      grid-template-columns: 1fr;
+      padding-top: 40px;
+    }
+
+    #scene-container {
+      height: 45vh;
+    }
+
+    header,
+    footer {
+      flex-wrap: wrap;
+      line-height: 1.6;
+    }
+  }
+</style>
