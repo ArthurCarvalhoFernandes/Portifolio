@@ -1,0 +1,14 @@
+---
+import {chapters} from '../../experience/core/chapters.ts';
+import {copy,type Locale} from '../../i18n/content.ts';
+interface Props {locale:Locale; indexMode?:boolean;}
+const {locale,indexMode=false}=Astro.props;
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+const home=`${base}/${locale}/`;
+const other=locale==='pt'?'en':'pt';
+---
+<header class="header">
+  <a class="brand" href={home} aria-label="Arthur Carvalho — The Art of Building"><svg viewBox="0 0 48 24" width="35" aria-hidden="true"><path d="M24 12C15-3 2 1 2 12s13 15 22 0 22-15 22 0-13 15-22 0" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg><span>Arthur<br/>Carvalho.</span></a>
+  <nav class="chapter-nav" aria-label={locale==='pt'?'Capítulos':'Chapters'}>{chapters.map(c=><a href={`${indexMode?home:''}#${c.id}`} data-chapter-link={indexMode?undefined:c.id}><small>{c.number}</small> {c.name.replace('The ','')}</a>)}</nav>
+  <div class="header-end"><a href={`${base}/${other}/${indexMode?'index/':''}`} lang={other==='pt'?'pt-BR':'en'}>{other.toUpperCase()}</a><a class="index-link" href={indexMode?home:`${home}index/`}>{indexMode?copy[locale].back:copy[locale].index} <span aria-hidden="true">↗</span></a></div>
+</header>

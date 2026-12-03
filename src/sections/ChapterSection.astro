@@ -1,0 +1,9 @@
+---
+import type {ChapterDefinition} from '../experience/core/types.ts';
+interface Props {chapter:ChapterDefinition; heading:string; description:string;}
+const {chapter,heading,description}=Astro.props;
+---
+<section class="chapter" id={chapter.id} data-chapter data-atmosphere={chapter.atmosphere} aria-labelledby={`${chapter.id}-title`}>
+  <p class="eyebrow">{chapter.number} / {chapter.name.toUpperCase()}</p>
+  <div class="chapter-layout"><div><h2 id={`${chapter.id}-title`}>{heading}</h2><p>{description}</p><slot/></div><span class="chapter-number" aria-hidden="true">{chapter.number}.</span></div>
+</section>

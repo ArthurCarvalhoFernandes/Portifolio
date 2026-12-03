@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Header from '../../../components/navigation/Header.astro';
+import {copy,locales,type Locale} from '../../../i18n/content.ts';
+import {chapters} from '../../../experience/core/chapters.ts';
+export function getStaticPaths(){return locales.map(locale=>({params:{locale},props:{locale}}));}
+const {locale}=Astro.props as {locale:Locale};const t=copy[locale];const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+---
+<BaseLayout locale={locale} title={`${t.index} — Arthur Carvalho`} description={t.intro}>
+<Header locale={locale} indexMode/>
+<main id="main" class="index-page"><p class="eyebrow">THE ART OF BUILDING / INDEX</p><h1>Arthur Carvalho.</h1><p class="tagline">{t.role}</p><p>{t.intro}</p><div class="index-list">{chapters.map((c,i)=><a href={`${base}/${locale}/#${c.id}`}><span>{c.number}</span><div><strong>{c.name}</strong><small>{i===0?t.tagline:t.sections[i-1][0]}</small></div><span aria-hidden="true">↗</span></a>)}</div><a class="project-link" href="https://github.com/ArthurCarvalhoFernandes/Portifolio">{t.github} ↗</a></main>
+</BaseLayout>

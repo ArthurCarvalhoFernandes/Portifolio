@@ -1,0 +1,11 @@
+---
+import {copy,type Locale} from '../i18n/content.ts';
+const {locale}=Astro.props as {locale:Locale};const t=copy[locale];
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+---
+<section class="origin" id="origin" data-chapter data-atmosphere="cobalt" aria-labelledby="origin-title">
+  <div class="hero-copy"><p class="eyebrow"><span>01 / THE ORIGIN</span><span class="rule"></span></p>
+  <h1 id="origin-title">The Art of<br/><em>Building.</em></h1><p class="tagline">{t.tagline}</p><p class="intro">{t.intro}</p><a class="explore" href="#structure"><span aria-hidden="true">↘</span>{t.explore}</a></div>
+  <figure class="hero-art"><img src={`${base}/images/parametric-flow.webp`} alt="" width="1200" height="800" fetchpriority="high"/><figcaption>{t.concept}</figcaption></figure>
+  <div class="hero-footer"><span>{t.role}</span><span>{t.foundation}</span></div>
+</section>

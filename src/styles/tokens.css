@@ -1,0 +1,5 @@
+/* Foundation tokens: each atmosphere defines semantic roles, not component colors. */
+:root,[data-atmosphere="cobalt"]{--background:#F1F2EE;--surface:#D4D8D8;--ink:#202830;--muted:#4E5A63;--primary:#2349BA;--accent:#7695DC;--line:#C3C9C9}
+:root{--gutter:clamp(20px,5vw,90px);--motion-fast:180ms;--motion-normal:350ms;--motion-reveal:600ms;--motion-camera:900ms;--motion-morph:1200ms;--motion-chapter:1400ms}
+[data-atmosphere="titanium"]{--background:#101519;--surface:#28353E;--ink:#E3E7E7;--muted:#B3C6CC;--primary:#A9BEC5;--accent:#568C9B;--line:#45545E}
+[data-atmosphere="organic"]{--background:#E5E4D9;--surface:#B9BDA9;--ink:#26312E;--muted:#43594B;--primary:#29463F;--accent:#647C67;--line:#B3B9AC}
