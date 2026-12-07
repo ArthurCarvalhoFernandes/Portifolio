@@ -6,11 +6,80 @@ import {
   summarize,
   type GeometryModule,
   type RibbonOptions,
-} from '../../geometry/ribbons';
+} from '../../geometry/ribbons.ts';
 
 import {
   createSculptureMaterials
-} from './materials';
+} from './materials.ts';
+
+
+
+// Procedural surface coordinates
+
+function createRibbonUVs(
+  module: GeometryModule
+): Float32Array {
+
+  const vertexCount =
+    module.positions.length / 3;
+
+  const segments =
+    (vertexCount - 8) / 8 - 1;
+
+  if (
+    !Number.isInteger(segments) ||
+    segments < 2
+  ) {
+    throw new Error(
+      'Invalid ribbon topology for UV mapping.'
+    );
+  }
+
+  const uv = new Float32Array(
+    vertexCount * 2
+  );
+
+  let cursor = 0;
+
+
+  // Four longitudinal surfaces
+
+  for (let face = 0; face < 4; face++) {
+
+    for (let j = 0; j <= segments; j++) {
+
+      const u = j / segments;
+
+      uv[cursor++] = u;
+      uv[cursor++] = 0;
+
+      uv[cursor++] = u;
+      uv[cursor++] = 1;
+
+    }
+
+  }
+
+
+  // Two end caps
+
+  const capUVs = [
+    0, 0,
+    1, 0,
+    1, 1,
+    0, 1,
+  ];
+
+  for (let cap = 0; cap < 2; cap++) {
+
+    uv.set(capUVs, cursor);
+
+    cursor += capUVs.length;
+
+  }
+
+  return uv;
+}
 
 
 // 01. Convert procedural geometry
@@ -31,12 +100,33 @@ export function createBufferGeometry(
     new THREE.BufferAttribute(module.normals, 3)
   );
 
+
   geometry.setIndex(
     new THREE.BufferAttribute(module.indices, 1)
   );
 
+
+  // Procedural UV coordinates
+
+  geometry.setAttribute(
+    'uv',
+    new THREE.BufferAttribute(
+      createRibbonUVs(module),
+      2
+    )
+  );
+
+
+  // Surface tangent vectors
+
+  geometry.computeTangents();
+
+
+  // Geometry bounds
+
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
+
 
   return geometry;
 }

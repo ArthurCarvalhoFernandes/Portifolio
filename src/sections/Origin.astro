@@ -1,11 +1,265 @@
+
 ---
-import {copy,type Locale} from '../i18n/content.ts';
-const {locale}=Astro.props as {locale:Locale};const t=copy[locale];
-const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+import { copy, type Locale } from '../i18n/content.ts';
+
+import SculptureCanvas
+  from '../experience/components/SculptureCanvas.tsx';
+
+const { locale } = Astro.props as {
+  locale: Locale;
+};
+
+const t = copy[locale];
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const liveCaption = locale === 'pt'
+  ? 'Parametric Flow · Geometria procedural em tempo real'
+  : 'Parametric Flow · Real-time procedural geometry';
 ---
-<section class="origin" id="origin" data-chapter data-atmosphere="cobalt" aria-labelledby="origin-title">
-  <div class="hero-copy"><p class="eyebrow"><span>01 / THE ORIGIN</span><span class="rule"></span></p>
-  <h1 id="origin-title">The Art of<br/><em>Building.</em></h1><p class="tagline">{t.tagline}</p><p class="intro">{t.intro}</p><a class="explore" href="#structure"><span aria-hidden="true">↘</span>{t.explore}</a></div>
-  <figure class="hero-art"><img src={`${base}/images/parametric-flow.webp`} alt="" width="1200" height="800" fetchpriority="high"/><figcaption>{t.concept}</figcaption></figure>
-  <div class="hero-footer"><span>{t.role}</span><span>{t.foundation}</span></div>
+
+<section
+  class="origin"
+  id="origin"
+  data-chapter
+  data-atmosphere="cobalt"
+  aria-labelledby="origin-title"
+>
+
+  <!-- Editorial composition -->
+
+  <div class="hero-copy">
+
+    <p class="eyebrow">
+      <span>01 / THE ORIGIN</span>
+      <span class="rule"></span>
+    </p>
+
+    <h1 id="origin-title">
+      The Art of<br/>
+      <em>Building.</em>
+    </h1>
+
+    <p class="tagline">
+      {t.tagline}
+    </p>
+
+    <p class="intro">
+      {t.intro}
+    </p>
+
+    <a class="explore" href="#structure">
+      <span aria-hidden="true">↘</span>
+      {t.explore}
+    </a>
+
+  </div>
+
+
+  <!-- Procedural sculpture -->
+
+  <SculptureCanvas
+    client:visible
+    imageSrc={`${base}/images/parametric-flow.webp`}
+    fallbackCaption={t.concept}
+    liveCaption={liveCaption}
+  />
+
+
+  <!-- Chapter metadata -->
+
+  <div class="hero-footer">
+
+    <span>{t.role}</span>
+
+    <span>V0.3 / The Origin</span>
+
+  </div>
+
 </section>
+
+<script>
+
+  // 01. Editorial entrance configuration
+
+  const sequence = [
+    {
+      selector: '.eyebrow',
+      delay: 0,
+      duration: 500,
+    },
+    {
+      selector: 'h1',
+      delay: 100,
+      duration: 700,
+    },
+    {
+      selector: '.tagline',
+      delay: 220,
+      duration: 600,
+    },
+    {
+      selector: '.intro',
+      delay: 320,
+      duration: 600,
+    },
+    {
+      selector: '.explore',
+      delay: 420,
+      duration: 600,
+    },
+  ];
+
+
+  // 02. Accessibility preferences
+
+  const root = document.documentElement;
+
+  const mediaQuery = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  );
+
+  function isMotionReduced() {
+
+    return (
+      mediaQuery.matches ||
+      root.dataset.motion === 'reduced'
+    );
+  }
+
+
+  // 03. Editorial entrance
+
+  function initializeEditorialEntrance() {
+
+    const origin =
+      document.querySelector<HTMLElement>('#origin');
+
+    if (!origin) return;
+
+    if (isMotionReduced()) return;
+
+    // Avoid animations when accessing another chapter directly.
+
+    if (
+      window.location.hash &&
+      window.location.hash !== '#origin'
+    ) {
+      return;
+    }
+
+    const animations: Animation[] = [];
+
+
+    // 04. Animate individual elements
+
+    for (const item of sequence) {
+
+      const element =
+        origin.querySelector<HTMLElement>(
+          `.hero-copy ${item.selector}`
+        );
+
+      if (!element) continue;
+
+      if (typeof element.animate !== 'function') {
+        continue;
+      }
+
+      const animation = element.animate(
+        [
+          {
+            opacity: 0.65,
+            transform: 'translateY(12px)',
+          },
+          {
+            opacity: 1,
+            transform: 'translateY(0)',
+          },
+        ],
+        {
+          duration: item.duration,
+          delay: item.delay,
+
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+
+          fill: 'backwards',
+        }
+      );
+
+      animations.push(animation);
+
+    }
+
+
+    // 05. Cancel animations when necessary
+
+    function stopAnimations() {
+
+      for (const animation of animations) {
+        animation.cancel();
+      }
+
+    }
+
+    function syncMotion() {
+
+      if (isMotionReduced()) {
+        stopAnimations();
+      }
+
+    }
+
+
+    // 06. Observe preference changes
+
+    const observer = new MutationObserver(
+      syncMotion
+    );
+
+    observer.observe(root, {
+      attributes: true,
+      attributeFilter: ['data-motion'],
+    });
+
+    mediaQuery.addEventListener(
+      'change',
+      syncMotion
+    );
+
+    origin.addEventListener(
+      'focusin',
+      stopAnimations
+    );
+
+
+    // 07. Cleanup after animation
+
+    void Promise.allSettled(
+      animations.map(
+        animation => animation.finished
+      )
+    ).then(() => {
+
+      observer.disconnect();
+
+      mediaQuery.removeEventListener(
+        'change',
+        syncMotion
+      );
+
+      origin.removeEventListener(
+        'focusin',
+        stopAnimations
+      );
+
+    });
+
+  }
+
+
+  // 08. Initialize
+
+  initializeEditorialEntrance();
+
+</script>

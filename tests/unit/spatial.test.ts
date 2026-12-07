@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {sectorPose,interpolatePose,pixelRatio,qualityProfiles,type Quality} from '../../src/experience/core/spatial.ts';
+const close=(a:number,b:number)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
+test('all five sector poses are finite and preserve intended atmosphere',()=>{for(let i=0;i<5;i++){for(const mobile of [false,true]){const p=sectorPose(i,mobile);assert.ok([...p.eye,...p.target].every(Number.isFinite));assert.equal(p.dark,i===1||i===3?1:0);}}});
+test('camera transition hits both endpoints and remains outside core radius',()=>{for(let i=0;i<5;i++)for(let j=0;j<5;j++){const a=sectorPose(i),b=sectorPose(j);for(const [t,p] of [[0,a],[1,b]] as const){const s=interpolatePose(a,b,t);s.eye.forEach((v,k)=>close(v,p.eye[k]));s.target.forEach((v,k)=>close(v,p.target[k]));close(s.dark,p.dark);}for(let t=0;t<=1;t+=.05){const s=interpolatePose(a,b,t);assert.ok(Math.hypot(s.eye[0],s.eye[2])>=4.99999);}}});
+test('retargeting a camera transition starts from the current pose',()=>{const current=interpolatePose(sectorPose(0),sectorPose(1),.37);const next=interpolatePose(current,sectorPose(4),0);next.eye.forEach((v,k)=>close(v,current.eye[k]));next.target.forEach((v,k)=>close(v,current.target[k]));});
+test('graphics profiles respect DPR and pixel budgets',()=>{for(const q of Object.keys(qualityProfiles) as Quality[]){const p=qualityProfiles[q];for(const [w,h,dpr] of [[390,844,3],[2560,1440,2],[1920,1080,1],[3840,2160,2]]){const r=pixelRatio(w,h,dpr,q);assert.ok(r<=dpr&&r<=p.dpr);assert.ok(w*h*r*r<=p.pixels+1e-6);}}assert.equal(pixelRatio(0,100,2,'eco'),1);});

@@ -35,6 +35,17 @@ const title = 'Rendering Foundation — The Art of Building';
         <span id="render-status" role="status">
           Inicializando renderizador...
         </span>
+        <label class="motion-option">
+            <input type="checkbox" id="pause-motion" />
+            Pausar movimento ambiental
+        </label>
+        <button
+          type="button"
+          id="replay-formation"
+          class="replay-button"
+        >
+          Repetir formação
+        </button>
       </section>
 
       <div id="scene-container"></div>
@@ -62,6 +73,29 @@ const title = 'Rendering Foundation — The Art of Building';
 
           status.textContent = 'WebGL — renderizador ativo';
           status.dataset.state = 'ready';
+
+                    const motionToggle =
+            document.querySelector<HTMLInputElement>(
+                '#pause-motion'
+            );
+
+            if (motionToggle) {
+
+            runtime.setMotionPaused(motionToggle.checked);
+
+            motionToggle.addEventListener('change', () => {
+                runtime.setMotionPaused(motionToggle.checked);
+            });
+            }
+
+            const replayButton =
+              document.querySelector<HTMLButtonElement>(
+                '#replay-formation'
+              );
+
+            replayButton?.addEventListener('click', () => {
+              runtime.replayFormation();
+            });
 
           window.addEventListener('pagehide', (event) => {
             if (!event.persisted) runtime.dispose();
@@ -186,4 +220,57 @@ const title = 'Rendering Foundation — The Art of Building';
       line-height: 1.6;
     }
   }
+
+    .motion-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    font-size: 12px;
+    color: #53616b;
+    cursor: pointer;
+    width: fit-content;
+    }
+
+    .motion-option input {
+    accent-color: #2349ba;
+    cursor: pointer;
+    }
+
+    .replay-button {
+      display: block;
+      width: fit-content;
+
+      margin-top: 20px;
+      padding: 12px 18px;
+
+      background: transparent;
+      border: 1px solid #a8b2bd;
+
+      color: #202830;
+
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+
+      cursor: pointer;
+
+      transition:
+        background 180ms ease,
+        color 180ms ease,
+        border-color 180ms ease;
+    }
+
+    .replay-button:hover {
+      background: #2349ba;
+      border-color: #2349ba;
+      color: #ffffff;
+    }
+
+    .replay-button:focus-visible {
+      outline: 2px solid #2349ba;
+      outline-offset: 4px;
+    }
+
 </style>

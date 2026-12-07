@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/navigation/Header.astro';
+import Origin from '../../sections/Origin.astro';
+import ChapterSection from '../../sections/ChapterSection.astro';
+import ExperienceShell from '../../experience/ExperienceShell.tsx';
+import {chapters} from '../../experience/core/chapters.ts';
+import {copy,locales,type Locale} from '../../i18n/content.ts';
+export function getStaticPaths(){return locales.map(locale=>({params:{locale},props:{locale}}));}
+const {locale}=Astro.props as {locale:Locale};const t=copy[locale];
+---
+<BaseLayout locale={locale} title="Arthur Carvalho — The Art of Building" description={t.intro}>
+<Header locale={locale}/>
+<main id="main"><Origin locale={locale}/>{chapters.slice(1).map((chapter,i)=><ChapterSection chapter={chapter} heading={t.sections[i][0]} description={t.sections[i][1]}>{chapter.id==='archive'&&<a class="project-link" href="https://github.com/ArthurCarvalhoFernandes/Portifolio">{t.project} <small>{t.projectDesc}</small> ↗</a>}{chapter.id==='author'&&<a class="project-link" href="https://github.com/ArthurCarvalhoFernandes">GitHub ↗</a>}</ChapterSection>)}</main>
+<ExperienceShell locale={locale} client:load/>
+<footer class="footer"><span>Arthur Carvalho / The Art of Building</span><a href="#origin">↑ The Origin</a></footer>
+</BaseLayout>

@@ -1,38 +1,39 @@
-# The Art of Building — v0.2.0 Foundation
+# NEXUS — The Art of Building
 
-Portfólio de Arthur Carvalho. Base estática bilíngue e núcleo generativo migrado da PoC v0.1. O objetivo desta entrega é estabelecer a estrutura, não finalizar The Origin.
+Arthur Carvalho · Portfolio 2.0 · Immersive Experience
 
-## Executar localmente (Windows / VS Code)
+Experiência espacial baseada em Astro, React, TypeScript e Three.js. O NEXUS substitui a página inicial editorial, sem remover a infraestrutura original. Esta entrega implementa a experiência navegável; o conteúdo profissional e o acabamento artístico continuam em desenvolvimento.
 
-1. Instale Node.js 24 LTS e Git. Extraia o ZIP e abra **the-art-of-building-foundation** no VS Code.
-2. No terminal PowerShell, execute:
+## Executar
+
+Requer Node.js 24 (versão indicada em `.nvmrc`). No terminal da pasta do projeto:
 
 ```powershell
-node -v
-npm -v
-npm install
-npm run check:core
-npm test
-npm run check
+npm ci
+npm run verify
 npm run dev
 ```
 
-Abra o endereço fornecido pelo Astro (normalmente http://localhost:4321/pt/). Ctrl+C encerra o servidor. Para gerar a versão estática: `npm run build`. Para visualizar: `npm run preview`. O índice está em `/pt/index/`; inglês em `/en/`.
+Use o endereço exibido pelo Astro (normalmente `http://localhost:4321/pt/`). Não é necessário instalar novas dependências além das que já estão declaradas. Para analisar uma compilação: `npm run analyze`. Para testar a versão estática: `npm run preview` após o build.
 
-**Primeira instalação:** não há package-lock.json, porque o registro npm não estava acessível durante a criação. Após `npm install` e `npm run verify` aprovados, versionar o lockfile. A CI exige `npm ci` e só deve ser ativada após esse commit. Dependências ainda não validadas em conjunto; não usar `--force` ou `--legacy-peer-deps` para ignorar conflitos. Astro 7.4.14 foi escolhido como baseline, não garantia de compatibilidade. Node 24 é alvo; o núcleo foi validado com Node 22.16 e TypeScript 5.8.3 disponíveis no ambiente.
+## Rotas
 
-## Escopo desta versão
+- `/pt/`, `/en/`: NEXUS, com cinco setores e navegação por fragmento (`#archive`, etc.).
+- `/pt/index/`, `/en/index/`: índice profissional em HTML estático, acessível sem WebGL ou JS.
+- `/pt/editorial/`, `/en/editorial/`: experiência editorial anterior, preservada.
+- `/lab/render-test/`: laboratório original do Three.js.
 
-- Astro estático, TypeScript strict e integração React; rotas PT/EN e índice profissional independente de JS.
-- Cinco seções semânticas com navegação por âncoras. Ilha React acompanha a seção visível e preferência de movimento. Conteúdo provisório identificado como tal.
-- CSS nativo, tokens cromáticos e de duração. Tipografia de sistema, símbolo provisório. Hero usa concept art aprovada (imagem estática temporária), não uma escultura renderizada em tempo real.
-- Matemática da PoC portada para TS, sem dependências gráficas; store independente, transição reversível. Testes Node. Three.js declarado para V0.3, ainda não integrado à interface. Não há shader, câmera 3D, acervo funcional, estudos de caso ou laboratório definitivo nesta entrega.
-- Workflow de CI preparado; deploy não ativado. Para simular base do GitHub Pages no PowerShell: `$env:DEPLOY_BASE='/Portifolio'; npm run build` (remova com `Remove-Item Env:DEPLOY_BASE`).
+## Arquitetura
 
-## Git
+- `src/experience/nexus/`: experiência React, arquitetura procedural batelada, runtime Three.js e conteúdo PT/EN.
+- `src/experience/core/spatial.ts`: poses, interpolação orbital e orçamento de pixels, independente de DOM.
+- `src/experience/core/`: store, timeline, formação e testes originais.
+- `src/experience/rendering/three/`: escultura paramétrica, materiais e laboratório original.
+- `public/images/nexus-*.webp`: cinco imagens estáticas de contingência, geradas a partir do protótipo aprovado, sem sobreposição da interface.
+- `docs/nexus.md`: decisões, limites e verificação.
 
-Nenhuma alteração foi realizada no repositório remoto. Preserve o histórico: em uma cópia limpa do repo original, crie a branch `feat/portfolio-v2`, copie o conteúdo deste projeto para a raiz (não o diretório externo nem node_modules), revise as alterações, gere o lockfile e valide antes do commit. Arquivos legados não devem ser apagados sem revisão. Não faça merge em main antes da publicação aprovada.
+## Atualizar a cópia existente
 
-## Próxima entrega — V0.3 The Origin
+Faça uma cópia de segurança do diretório local. Extraia o ZIP de atualização na raiz de `Portifolio-V2`, substituindo arquivos de mesmo nome. Preserve `.git` e os arquivos originais não presentes no pacote. Não copie `node_modules`, `dist` nem `.astro` de outro sistema. Não faça merge na branch principal antes da aprovação.
 
-Integrar Three.js, implementar renderizador com dispose, câmera, iluminação PBR, canvas persistente e qualidade adaptativa. Substituir a imagem temporária pela geometria procedural real, mantendo fallback acessível. Validar visualmente antes de ampliar os capítulos. Consultar `docs/architecture.md` e `docs/adr/0001-foundation.md`.
+O package-lock original permanece válido: a alteração em `package.json` adiciona somente o comando `analyze`. Nenhuma dependência nova foi acrescentada.

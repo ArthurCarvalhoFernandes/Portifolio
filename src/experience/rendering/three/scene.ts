@@ -9,8 +9,21 @@ import { createParametricSculpture } from './geometry';
 
 import { createStudioLighting } from './lighting';
 
+import { createAmbientMotion } from './motion';
 
-export function createScene(container: HTMLElement) {
+import { createFormation } from './formation';
+
+import { createContactShadow } from './shadow';
+
+interface SceneOptions {
+  mode?: 'lab' | 'hero';
+}
+
+export function createScene(
+  container: HTMLElement,
+  { mode = 'lab' }: SceneOptions = {}
+) {
+
 
   // 01. Scene
 
@@ -39,8 +52,15 @@ export function createScene(container: HTMLElement) {
     powerPreference: 'high-performance',
   });
 
+  const maxPixelRatio = mode === 'hero'
+    ? 1.5
+    : 2;
+
   renderer.setPixelRatio(
-    Math.min(window.devicePixelRatio, 2)
+    Math.min(
+      window.devicePixelRatio,
+      maxPixelRatio
+    )
   );
 
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -49,7 +69,7 @@ export function createScene(container: HTMLElement) {
 
   renderer.toneMappingExposure = 1.1;
 
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = mode === 'lab';
 
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -63,8 +83,19 @@ export function createScene(container: HTMLElement) {
     renderer.domElement
   );
 
+
   controls.enableDamping = false;
   controls.enablePan = false;
+
+  if (mode === 'hero') {
+
+    controls.enabled = false;
+
+    renderer.domElement.style.touchAction =
+      'pan-y pinch-zoom';
+
+  }
+
 
   controls.minDistance = 4;
   controls.maxDistance = 14;
@@ -99,9 +130,17 @@ export function createScene(container: HTMLElement) {
     -0.75
     );
 
-  scene.add(sculpture.group);
+    // Sculpture motion rig
 
-  sculpture.group.updateMatrixWorld(true);
+    const motionRig = new THREE.Group();
+
+    motionRig.name = 'SculptureMotionRig';
+
+    motionRig.add(sculpture.group);
+
+    scene.add(motionRig);
+
+    motionRig.updateMatrixWorld(true);
 
 
   // 07. Sculpture bounds
@@ -135,7 +174,39 @@ export function createScene(container: HTMLElement) {
 
   floor.receiveShadow = true;
 
-  scene.add(floor);
+
+  // Procedural studio shadow
+
+  floor.visible = mode === 'lab';
+
+  const sculptureSize = bounds.getSize(
+    new THREE.Vector3()
+  );
+
+  const sculptureCenter = bounds.getCenter(
+    new THREE.Vector3()
+  );
+
+  const contactShadow = mode === 'hero'
+    ? createContactShadow({
+        width: sculptureSize.x * 1.35,
+        depth: sculptureSize.z * 1.35,
+        opacity: 0.85,
+      })
+    : null;
+
+  if (contactShadow) {
+
+    contactShadow.mesh.position.set(
+      sculptureCenter.x,
+      floor.position.y + 0.001,
+      sculptureCenter.z
+    );
+
+    scene.add(contactShadow.mesh);
+
+  }
+  
 
 
   // 09. Geometry diagnostics
@@ -156,6 +227,55 @@ export function createScene(container: HTMLElement) {
 
   controls.addEventListener('change', render);
 
+    // Ambient motion controller
+
+
+// Formation sequence
+
+const formation = createFormation(sculpture);
+
+formation.replay();
+
+
+// Ambient motion controller
+
+  const motion = createAmbientMotion({
+    container,
+    rig: motionRig,
+    controls,
+    render,
+
+    onFrame: formation.advance,
+
+    onMotionDisabled: () => {
+      if (formation.finish()) {
+        render();
+      }
+    },
+  });
+
+
+  // Replay formation
+
+  function replayFormation() {
+
+    if (disposed) return;
+
+    if (!motion.isMotionAllowed()) {
+
+      formation.finish();
+
+      render();
+
+      return;
+    }
+
+    formation.replay();
+
+    render();
+  }
+
+
 
   // 11. Responsive viewport
 
@@ -168,9 +288,30 @@ export function createScene(container: HTMLElement) {
 
     if (width === 0 || height === 0) return;
 
-    camera.aspect = width / height;
 
-    camera.updateProjectionMatrix();
+  camera.aspect = width / height;
+
+
+  // Responsive hero framing
+
+  if (mode === 'hero') {
+
+    const aspect = width / height;
+
+    camera.zoom = THREE.MathUtils.clamp(
+      aspect * 0.90,
+      0.90,
+      1.30
+    );
+
+  } else {
+
+    camera.zoom = 1;
+
+  }
+
+  camera.updateProjectionMatrix();
+
 
     renderer.setSize(width, height);
 
@@ -193,11 +334,17 @@ export function createScene(container: HTMLElement) {
 
     resizeObserver.disconnect();
 
+    motion.dispose();
+
     controls.removeEventListener('change', render);
 
     controls.dispose();
 
     sculpture.dispose();
+
+    scene.remove(motionRig);
+
+    contactShadow?.dispose();
 
     lighting.dispose();
 
@@ -216,5 +363,9 @@ export function createScene(container: HTMLElement) {
     render,
     resize,
     dispose,
+
+    setMotionPaused: motion.setPaused,
+
+    replayFormation,
   };
 }

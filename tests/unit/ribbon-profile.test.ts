@@ -25,7 +25,7 @@ test('sculptural profile reduces seam distances including loop closure', () => {
   for (let band=0;band<2;band++) {
     for(let i=0;i<12;i++) {
       const a=band*12+i,b=band*12+(i+1)%12;
-      // First face: last sample of module a, first sample of module b.
+      // First face: last sample of module a, first sample of module b. 
       const gap=(p:typeof classic)=>distance(vertex(p[a].positions,64),vertex(p[b].positions,0));
       assert(gap(refined)<gap(classic)*.1);
     }

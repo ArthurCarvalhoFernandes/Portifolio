@@ -2,7 +2,8 @@
 {
   "extends": "../tsconfig.core.json",
   "compilerOptions": {
-    "types": ["node"]
+    "types": ["node", "@webgpu/types"],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"]
   },
   "include": [
     "./unit/**/*.ts"
