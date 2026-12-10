@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import OpticGallery from '../../experience/nexus/ui/OpticGallery.tsx';
+import '../../styles/nexus.css';
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+---
+<BaseLayout locale="pt" title="OPTIC — NEXUS Design System" description="Laboratório de componentes ópticos do The Art of Building.">
+ <main id="main"><OpticGallery base={base} client:load/></main>
+</BaseLayout>

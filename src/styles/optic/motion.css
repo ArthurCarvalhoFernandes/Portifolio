@@ -1,0 +1,8 @@
+.op-control,.op-command,.op-command-key,.op-text,.op-track,.op-track span,.op-dock a,.op-dock a i,.op-map-graphic a::before,.op-annotation-button{transition:background-color .2s,border-color .2s,color .2s,box-shadow .2s,transform .22s var(--op-ease),opacity .2s}
+.op-instrument-trigger .op-glyph{transition:transform .24s var(--op-ease)}.op-annotation{transition:opacity .2s}.nx-veil{transition:opacity .4s var(--op-ease)}
+@media(hover:hover){.op-control:hover:not(:disabled),.op-annotation-button:hover{border-color:#c4f0ffb0;background-color:#345a70;box-shadow:var(--op-rim),0 6px 18px #02091455}.op-command:hover{border-color:#e1f8ff;box-shadow:var(--op-rim),0 10px 25px #0005}.op-command:hover .op-command-key{transform:translate(-2px,0);box-shadow:inset 0 1px 0 #fff,0 0 12px #a4e6f633}.op-text:hover{color:var(--nx-accent)!important}.op-dock a:hover{background:#41667d77}.op-map-graphic a:hover::before{border-color:var(--nx-accent)}}
+.op-control:active:not(:disabled),.op-command:active,.op-annotation-button:active{transform:translateY(2px)}
+.nexus[data-reduced=false] .nx-copy{animation:op-arrival .52s var(--op-ease) both}.nexus[data-reduced=false] .op-instrument-content:not([hidden]){animation:op-arrival .28s var(--op-ease) both}.nexus[data-reduced=false] .op-dialog[open]{animation:op-arrival .28s var(--op-ease) both}
+@keyframes op-arrival{from{opacity:.55;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.nexus[data-reduced=true] *, .nexus[data-reduced=true] *::before,.nexus[data-reduced=true] *::after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.nexus *, .nexus *::before,.nexus *::after{animation:none!important;transition:none!important}}

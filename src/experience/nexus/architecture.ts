@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {createSculpturalRib,createPodiumShell} from './architectural-forms.ts';
 
 // Geometry recipe migrated from the approved NEXUS prototype. Batches share material and transform.
 export const exhibitAngles = [0, 1.65, 2.95, 4.22, 5.43] as const;
@@ -25,13 +26,21 @@ export function createArchitecture() {
     geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
     geo.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));
     const tint=new THREE.Color().setRGB(color[0],color[1],color[2],THREE.SRGBColorSpace);
-    const material=new THREE.MeshStandardMaterial({color:tint,metalness:metal*.65,roughness:metal>.6?.34:.57,emissive:tint,emissiveIntensity:emit*1.6,side:THREE.DoubleSide});
+    const material=new THREE.MeshStandardMaterial({color:tint,metalness:metal*.80,roughness:metal>.6?.29:.48,emissive:tint,emissiveIntensity:emit*2.0,side:THREE.DoubleSide});
     const object=new THREE.Mesh(geo,material);
     root.add(object);
+    object.receiveShadow=kind==='static';
+    object.castShadow=kind==='gyro';
     assemblies.push({mesh:object,kind,axis:extra.axis??0,angle:extra.angle??0,a:extra.a??0});
     if(kind==='arch') object.rotation.y=extra.angle??0;
     positions=[];normals=[];
   }
+function appendGeometry(source:THREE.BufferGeometry){
+  const g=source.index?source.toNonIndexed():source;
+  positions.push(...Array.from(g.getAttribute('position').array));
+  normals.push(...Array.from(g.getAttribute('normal').array));
+  if(g!==source)g.dispose();source.dispose();
+}
 function ring(r:number,w:number,y:number,h:number,start=0,end=tau,steps=96,cy=0,cx=0){let p=(a:number,R:number,Y:number)=>[cx+Math.cos(a)*R,Y+cy,Math.sin(a)*R];for(let i=0;i<steps;i++){let a=start+(end-start)*i/steps,b=start+(end-start)*(i+1)/steps,ri=r-w/2,ro=r+w/2;let A=p(a,ri,y),B=p(b,ri,y),C=p(b,ro,y),D=p(a,ro,y),E=p(a,ri,y-h),F=p(b,ri,y-h),G=p(b,ro,y-h),H=p(a,ro,y-h);if(ri<.00001){tri(A,C,D,[0,1,0],[0,1,0],[0,1,0]);tri(H,G,E,[0,-1,0],[0,-1,0],[0,-1,0]);}else{quad(A,B,C,D,[0,1,0]);quad(B,A,E,F);quad(H,G,F,E,[0,-1,0]);}quad(D,C,G,H);if(end-start<tau-.00001){if(i===0)quad(A,D,H,E);if(i===steps-1)quad(C,B,F,G)}}}
 function box(x:number,y:number,z:number,w:number,h:number,d:number,a=0){let p=(i:number,j:number,k:number)=>[x+i*w/2*Math.cos(a)+k*d/2*Math.sin(a),y+j*h/2,z-i*w/2*Math.sin(a)+k*d/2*Math.cos(a)];let A=p(-1,-1,-1),B=p(1,-1,-1),C=p(1,-1,1),D=p(-1,-1,1),E=p(-1,1,-1),F=p(1,1,-1),G=p(1,1,1),H=p(-1,1,1);quad(E,H,G,F);quad(A,B,C,D);quad(A,E,F,B);quad(B,F,G,C);quad(C,G,H,D);quad(D,H,E,A)}
 function tube(fn:(t:number)=>number[],width:number,depth:number,steps=60){let prev:number[][]|null=null;for(let j=0;j<=steps;j++){let t=j/steps,p=fn(t),dir=norm(sub(fn(t+.0001),fn(t-.0001))),side=norm(cross(dir,[0,0,1]));if(Math.hypot(...side)<.01)side=norm(cross(dir,[0,1,0]));let up=norm(cross(side,dir));let q=[add(add(p,scale(side,width/2)),scale(up,depth/2)),add(add(p,scale(side,-width/2)),scale(up,depth/2)),add(add(p,scale(side,-width/2)),scale(up,-depth/2)),add(add(p,scale(side,width/2)),scale(up,-depth/2))];if(prev)for(let k=0;k<4;k++)quad(prev[k],q[k],q[(k+1)%4],prev[(k+1)%4]);else quad(q[0],q[1],q[2],q[3]);if(j===steps)quad(q[3],q[2],q[1],q[0]);prev=q}}
@@ -56,14 +65,24 @@ for(let i=0;i<42;i++){let a=i*tau/42+.12,r=21+3*Math.sin(i*7.1),h=2.7+8.1*(.5+.5
 for(let k=0;k<2;k++){let y=3.9+k*3.6,r=13.8+k*.85;ring(r,3.8,y,.42,0,tau,100);ring(r-1.9,.26,y+.12,.32,0,tau,100);ring(r+1.8,.21,y+.12,.32,0,tau,100)}mesh(white,0,.55);
 for(let k=0;k<2;k++){let y=3.9+k*3.6,r=13.8+k*.85;ring(r-1.96,.13,y-.15,.18,0,tau,100);ring(r-1.75,.06,y+.17,.07,0,tau,100);ring(r-1.9,.07,y+1.02,.08,0,tau,100);for(let i=0;i<64;i++){let a=i*tau/64;radial(a,r-1.9,y+.59,.055,.84,.06)}}mesh(graphite,0,.6);
 for(let k=0;k<2;k++){let y=3.9+k*3.6,r=13.8+k*.85;ring(r-1.94,.05,y-.24,.065,0,tau,100)}mesh(cyan,.95,.1);
+// Transparent architectural balustrades, recessed into the existing rails.
+for(let k=0;k<2;k++){let y=3.9+k*3.6,r=13.8+k*.85;for(let i=0;i<32;i++){let a=i*tau/32;ring(r-1.91,.026,y+.94,.66,a+.018,a+tau/32-.018,5)}}
+mesh(glass,0,.15);
+const glazing=assemblies.at(-1)!.mesh.material;glazing.transparent=true;glazing.opacity=.23;glazing.depthWrite=false;glazing.roughness=.13;
 // Tall, sculptural, curved structural ribs, with recessed luminous inner strips.
-for(let i=0;i<12;i++){let a=i*tau/12+.12;const curve=(offset:number)=>(t:number)=>[15.5-8.5*t*t+offset,10.7*t,0];tube(curve(0),.85,.54,36);tube(curve(.38),.23,.36,36);mesh(white,0,.60,'arch',{angle:a});tube(curve(-.34),.085,.12,36);mesh(cyan,.98,.2,'arch',{angle:a});}
+for(let i=0;i<12;i++){
+ let a=i*tau/12+.12;appendGeometry(createSculpturalRib(56,16,Math.sin(i*1.8)));mesh(white,0,.52,'arch',{angle:a});
+ const curve=(t:number)=>[15.6-9.1*t*t-.24, .12+10.65*t,0];
+ tube(curve,.075,.10,48);mesh(cyan,.85,.2,'arch',{angle:a});
+ // Inlaid secondary spine. It follows the supporting member rather than floating in space.
+ tube(t=>[15.6-9.1*t*t+.38,.12+10.65*t,.14],.16,.16,48);mesh(titanium,0,.83,'arch',{angle:a});
+}
 ring(7.2,1.25,11.0,.52,0,tau,100);ring(6.4,.21,10.65,.15,0,tau,96);mesh(titanium,0,.7);ring(6.5,.08,10.56,.035,0,tau,96);mesh(cyan,.98,.1);
 // Planters and greenery, architectural details that contrast with the metallic environment.
 for(let i=0;i<12;i++){let a=(i+.45)*tau/12;radial(a,10.65,.22,1.1,.48,2.15);radial(a,10.65,.48,.94,.12,1.92)}mesh(titanium,0,.5);
-for(let i=0;i<12;i++){let a=(i+.45)*tau/12;for(let j=0;j<7;j++){let a2=a+(j-3)*.013;radial(a2,10.65,.62+.13*Math.sin(j*2),.35,.48,.28)}}mesh(green,0,.1);
+
 // Core podium, tiered ring structure, vents and luminous segments.
-ring(2.4,4.8,.10,.22);ring(2.80,.64,.23,.20);ring(2.08,.85,.41,.21);ring(1.45,2.9,.50,.18);mesh(graphite,0,.63);
+appendGeometry(createPodiumShell());mesh(graphite,0,.83);
 for(let i=0;i<16;i++){let a=i*tau/16;ring(3.17,.37,.14,.13,a+.05,a+tau/16-.05,6);ring(2.83,.31,.28,.13,a+.05,a+tau/16-.05,6)}mesh(titanium,0,.7);
 for(let i=0;i<24;i++){let a=i*tau/24;ring(2.38,.07,.43,.03,a+.03,a+tau/24-.03,5);ring(3.29,.04,.16,.03,a+.03,a+tau/24-.03,5)}mesh(cyan,.98,.1);
 for(let i=0;i<8;i++){let a=i*tau/8;radial(a,2.75,.39,.11,.12,.4)}mesh(amber,.9,.1);
@@ -105,5 +124,14 @@ for(let k=0;k<6;k++){ring(.83,.014,0,.014,0,tau,48);mesh(cyan,.94,.1,'holo',{axi
 {let a=exhibitAngles[4];ring(10.8,.12,3.9,.12,a-.34,a+.34,24);ring(10.8,.12,1.0,.12,a-.34,a+.34,24);for(let j=-3;j<=3;j++)radial(a+j*.1,10.8,2.45,.17,3.0,.11);mesh(white,0,.68);for(let k=0;k<3;k++){ring(.57+k*.21,.027,0,.025,0,tau,48);mesh(cyan,.9,.1,'observatory',{axis:k,a});}}
 
 
+// Distinct architectural frames for the four wings. Two finish layers, one light guide.
+for(let i=1;i<5;i++){
+ const a=exhibitAngles[i],r=10.8;
+ const frame=(t:number)=>{const u=(t-.5)*Math.PI;const x=r+.38*Math.sin(Math.PI*t),z=2.55*Math.sin(u);return [x*Math.cos(a)-z*Math.sin(a),.5+4.7*Math.cos(u),x*Math.sin(a)+z*Math.cos(a)];};
+ tube(frame,.34,.29,48);mesh(i%2?slate:white,0,.73);
+ tube(t=>add(frame(t),[-.16*Math.cos(a),0,-.16*Math.sin(a)]),.06,.045,48);mesh(i%2?amber:cyan,.84,.15);
+}
+// Service seams in the podium shell and engraved annular rails.
+for(let i=0;i<24;i++){let a=i*tau/24;ring(3.01,.052,.285,.026,a+.018,a+tau/24-.018,5)}mesh(titanium,0,.85);
   return {root,assemblies,dispose(){for(const {mesh} of assemblies){mesh.geometry.dispose();mesh.material.dispose();}root.removeFromParent();root.clear();}};
 }

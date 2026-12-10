@@ -1,0 +1,20 @@
+.nexus {
+  --op-carbon:#08131f; --op-alloy:#152a3b; --op-steel:#718c9f;
+  --op-ceramic:#e1eaf0; --op-photon:#a4e6f6; --op-amber:#f3b56f;
+  --nx-ink:#eff8fc; --nx-muted:#c1d3df; --nx-accent:var(--op-photon);
+  --nx-line:#a9c9dc40; --op-mono:ui-monospace,Consolas,monospace;
+  --op-ease:cubic-bezier(.22,1,.36,1);
+  --op-smoked:linear-gradient(145deg,#294657ed,#112637f5 42%,#0b1927f5);
+  --op-clear:linear-gradient(150deg,#6590a755,#263f53c9 48%,#0f2332ed);
+  --op-solid:linear-gradient(155deg,#f4fbfe,#c0e0ec 52%,#8bafc3);
+  --op-rim:inset 0 1px 0 #e8faff35,inset 0 -2px 0 #020b1566;
+  --op-shadow:0 12px 28px #02091440;
+  font-family:'Manrope Variable',Arial,sans-serif; color:var(--nx-ink); color-scheme:dark; line-height:1.5;
+}
+.nexus *, .nexus *::before,.nexus *::after {box-sizing:border-box}
+.nexus :is(button,select,input){font:inherit;color:inherit}
+.nexus a {color:inherit;text-decoration:none}
+.nexus :is(button,select){cursor:pointer}
+.nexus :is(button,select,input):disabled{opacity:.5;cursor:not-allowed}
+.nexus :is(a,button,input,select):focus-visible{outline:2px solid #e8faff;outline-offset:4px}
+.nexus [hidden]{display:none!important}
